@@ -38,6 +38,10 @@ public class RoadNodeBlockEntity extends BlockEntity {
         }
     }
 
+    // Eine Fläche (Haltelinie oder Zebrastreifen): von Bogenlänge s0 bis s1 und seitlich von l0 bis l1
+    public record Area(AreaType type, double s0, double s1, double l0, double l1) {
+    }
+
     // Eine Straße, die an diesem Knoten beginnt
     public static class Road {
         public final BlockPos target;
@@ -50,6 +54,7 @@ public class RoadNodeBlockEntity extends BlockEntity {
         public final double eo;
         public final List<Marking> markings = new ArrayList<>();
         public final List<Line> lines = new ArrayList<>();
+        public final List<Area> areas = new ArrayList<>();
         private RoadCurve curve;
 
         public Road(BlockPos target, int width, double sdx, double sdz, double edx, double edz,
@@ -129,6 +134,17 @@ public class RoadNodeBlockEntity extends BlockEntity {
                 lineList.add(lt);
             }
             t.put("lines", lineList);
+            ListTag areaList = new ListTag();
+            for (Area a : areas) {
+                CompoundTag at = new CompoundTag();
+                at.putString("type", a.type().id);
+                at.putDouble("s0", a.s0());
+                at.putDouble("s1", a.s1());
+                at.putDouble("l0", a.l0());
+                at.putDouble("l1", a.l1());
+                areaList.add(at);
+            }
+            t.put("areas", areaList);
             return t;
         }
 
@@ -154,6 +170,15 @@ public class RoadNodeBlockEntity extends BlockEntity {
                 if (lineType != null) {
                     road.lines.add(new Line(lineType, lt.getDouble("s0"), lt.getDouble("s1"),
                             lt.getDouble("phase"), lt.getBoolean("rev"), lt.getDouble("lat")));
+                }
+            }
+                        ListTag areaList = t.getList("areas", Tag.TAG_COMPOUND);
+            for (int i = 0; i < areaList.size(); i++) {
+                CompoundTag at = areaList.getCompound(i);
+                AreaType areaType = AreaType.byId(at.getString("type"));
+                if (areaType != null) {
+                    road.areas.add(new Area(areaType, at.getDouble("s0"), at.getDouble("s1"),
+                            at.getDouble("l0"), at.getDouble("l1")));
                 }
             }
             return road;
