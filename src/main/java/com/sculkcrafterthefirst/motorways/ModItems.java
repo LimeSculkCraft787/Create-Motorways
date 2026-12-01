@@ -19,6 +19,7 @@ public class ModItems {
     public static final Map<MarkingType, DeferredItem<Item>> MARKINGS = new EnumMap<>(MarkingType.class);
     public static final Map<LineType, DeferredItem<Item>> LINES = new EnumMap<>(LineType.class);
     public static final Map<LineType, DeferredItem<Item>> EDGE_LINES = new EnumMap<>(LineType.class);
+    public static final Map<AreaType, DeferredItem<Item>> AREAS = new EnumMap<>(AreaType.class);
 
     static {
         for (MarkingType type : MarkingType.values()) {
@@ -30,6 +31,10 @@ public class ModItems {
                     () -> new LineItem(new Item.Properties(), type, false)));
             EDGE_LINES.put(type, ITEMS.register("edge_" + type.id,
                     () -> new LineItem(new Item.Properties(), type, true)));
+        }
+        for (AreaType type : AreaType.values()) {
+            AREAS.put(type, ITEMS.register(type.id,
+                    () -> new AreaItem(new Item.Properties(), type)));
         }
     }
 }
