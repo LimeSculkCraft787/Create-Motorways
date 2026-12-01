@@ -19,6 +19,9 @@ public class Config {
     public static final ModConfigSpec.ConfigValue<List<? extends String>> TRACK_BLOCKS;
     public static final ModConfigSpec.IntValue ROAD_VIEW_DISTANCE;
     public static final ModConfigSpec.IntValue NODE_HIGHLIGHT_CHUNKS;
+    public static final ModConfigSpec.DoubleValue ZEBRA_BAR;
+    public static final ModConfigSpec.DoubleValue ZEBRA_GAP;
+    public static final ModConfigSpec.IntValue AREA_SNAP_PIXELS;
 
     static {
         ModConfigSpec.Builder server = new ModConfigSpec.Builder();
@@ -56,6 +59,16 @@ public class Config {
                         List.of("create:track", "create:fake_track", "create:track_station",
                                 "create:track_signal", "create:track_observer"),
                         () -> "create:track", o -> o instanceof String);
+        ZEBRA_BAR = server
+                .comment("Breite eines Balkens beim Zebrastreifen in Blöcken")
+                .defineInRange("zebraBar", 0.5, 0.05, 4.0);
+        ZEBRA_GAP = server
+                .comment("Breite der Lücke zwischen den Balken beim Zebrastreifen in Blöcken")
+                .defineInRange("zebraGap", 0.5, 0.05, 4.0);
+        AREA_SNAP_PIXELS = server
+                .comment("Raster für Haltelinien und Zebrastreifen in Texturpixeln "
+                        + "(6 = 1/16 Block bei 96 Pixeln pro Block)")
+                .defineInRange("areaSnapPixels", 6, 1, 96);
         SERVER_SPEC = server.build();
 
         ModConfigSpec.Builder client = new ModConfigSpec.Builder();
