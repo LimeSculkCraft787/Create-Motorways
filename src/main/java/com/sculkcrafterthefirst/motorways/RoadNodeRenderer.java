@@ -151,7 +151,7 @@ public class RoadNodeRenderer implements BlockEntityRenderer<RoadNodeBlockEntity
         // Markierungen (zweiter Durchgang, mit Transparenz)
         boolean anyMarking = false;
         for (RoadNodeBlockEntity.Road road : be.getRoads()) {
-            if (!road.markings.isEmpty() || !road.lines.isEmpty()) {
+            if (!road.markings.isEmpty() || !road.lines.isEmpty() || !road.areas.isEmpty()) {
                 anyMarking = true;
             }
         }
@@ -168,6 +168,14 @@ public class RoadNodeRenderer implements BlockEntityRenderer<RoadNodeBlockEntity
 
             for (RoadNodeBlockEntity.Marking m : road.markings) {
                 drawArrow(mc, pose, light, curve, atlas.apply(m.type().texture()), m);
+            }
+            
+            // Flächen: Haltelinien und Zebrastreifen
+            for (RoadNodeBlockEntity.Area area : road.areas) {
+                for (double[] iv : area.type().latIntervals(area.l0(), area.l1())) {
+                    drawBand(mc, pose, light, curve, white, area.s0(), area.s1(),
+                            (float) iv[0], (float) iv[1]);
+                }
             }
 
             for (RoadNodeBlockEntity.Line line : road.lines) {
@@ -207,7 +215,51 @@ public class RoadNodeRenderer implements BlockEntityRenderer<RoadNodeBlockEntity
             }
         }
     }
+    
+    // Zeichnet ein Rechteck auf der Straße: von Bogenlänge sA bis sB, seitlich von latA bis latB
+    private static void drawBand(VertexConsumer c, PoseStack.Pose pose, int light, RoadCurve curve,
+                                 TextureAtlasSprite sprite, double sA, double sB, float latA, float latB) {
+        double a = Math.max(0.0, sA);
+        double b = Math.min(curve.length, sB);
+        if (b - a < 1e-6 || latB - latA < 1e-6) {
+            return;
+        }
+        int slices = Math.max(1, (int) Math.ceil((b - a) / 0.25));
+        float u = (sprite.getU0() + sprite.getU1()) / 2f;
+        float v = (sprite.getV0() + sprite.getV1()) / 2f;
+        float lift = HEIGHT + 0.008f;
 
+        float[] p = new float[5];
+        float prevLx = 0;
+        float prevLz = 0;
+        float prevRx = 0;
+        float prevRz = 0;
+        float prevY = 0;
+        for (int k = 0; k <= slices; k++) {
+            double s = a + (b - a) * k / slices;
+            curve.at(s, p);
+            float px = -p[4];
+            float pz = p[3];
+            float lx = p[0] + px * latB;
+            float lz = p[2] + pz * latB;
+            float rx = p[0] + px * latA;
+            float rz = p[2] + pz * latA;
+            float y = p[1] + lift;
+            if (k > 0) {
+                quad(c, pose, light, 0, 1, 0, u, u, v, v,
+                        prevLx, prevY, prevLz,
+                        prevRx, prevY, prevRz,
+                        rx, y, rz,
+                        lx, y, lz);
+            }
+            prevLx = lx;
+            prevLz = lz;
+            prevRx = rx;
+            prevRz = rz;
+            prevY = y;
+        }
+    }
+    
     // Zeichnet einen schmalen Streifen entlang der Straße von Bogenlänge sA bis sB,
     // um lat seitlich von der Mitte versetzt
     private static void drawStrip(VertexConsumer c, PoseStack.Pose pose, int light, RoadCurve curve,
