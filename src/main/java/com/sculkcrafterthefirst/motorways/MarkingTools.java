@@ -54,14 +54,32 @@ public class MarkingTools {
         return road;
     }
 
-    // Entfernt die Markierung (Pfeil oder Linie) an der getroffenen Stelle
+    // Entfernt die Markierung (Pfeil, Linie oder Fläche) an der getroffenen Stelle
     public static boolean removeAt(RoadLocator.Hit road) {
         if (removeArrowAt(road)) {
             return true;
         }
-        return removeLineAt(road);
+        if (removeLineAt(road)) {
+            return true;
+        }
+        return removeAreaAt(road);
     }
 
+    // Haltelinien und Zebrastreifen: die Fläche, auf die geklickt wurde
+    private static boolean removeAreaAt(RoadLocator.Hit road) {
+        List<RoadNodeBlockEntity.Area> areas = road.road().areas;
+        for (int i = 0; i < areas.size(); i++) {
+            RoadNodeBlockEntity.Area a = areas.get(i);
+            if (road.s() >= a.s0() - 0.05 && road.s() <= a.s1() + 0.05
+                    && road.lat() >= a.l0() - 0.05 && road.lat() <= a.l1() + 0.05) {
+                areas.remove(i);
+                road.node().markingsChanged();
+                return true;
+            }
+        }
+        return false;
+    }
+    
     private static boolean removeArrowAt(RoadLocator.Hit road) {
         List<RoadNodeBlockEntity.Marking> list = road.road().markings;
         double roadLen = road.road().curve(road.node().getBlockPos()).length;
