@@ -13,5 +13,7 @@
   "item.motorways.arrow_onwards_left": "Pfeil geradeaus/links",
   "item.motorways.arrow_onwards_right": "Pfeil geradeaus/rechts",
   "item.motorways.arrow_left_stretched": "Pfeil links (gestreckt)",
-  "item.motorways.arrow_right_stretched": "Pfeil rechts (gestreckt)"
+  "item.motorways.arrow_right_stretched": "Pfeil rechts (gestreckt)",
+  "item.motorways.stop_line": "Haltelinie",
+  "item.motorways.crosswalk": "Zebrastreifen"
 }
