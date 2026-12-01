@@ -13,5 +13,7 @@
   "item.motorways.arrow_onwards_left": "Straight/Left Arrow",
   "item.motorways.arrow_onwards_right": "Straight/Right Arrow",
   "item.motorways.arrow_left_stretched": "Left Arrow (Stretched)",
-  "item.motorways.arrow_right_stretched": "Right Arrow (Stretched)"
+  "item.motorways.arrow_right_stretched": "Right Arrow (Stretched)",
+  "item.motorways.stop_line": "Stop Line",
+  "item.motorways.crosswalk": "Zebra Crossing"
 }
