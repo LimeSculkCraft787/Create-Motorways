@@ -42,6 +42,36 @@ public class RoadNodeBlockEntity extends BlockEntity {
     public record Area(AreaType type, double s0, double s1, double l0, double l1) {
     }
 
+    // Ein Bordstein: füllt auf einer Seite der Straße (side: 1 = rechts, -1 = links in Straßenrichtung)
+    // zwischen Bogenlänge s0 und s1 die Lücke zwischen Straßenrand und Blockraster mit dem Material eines Blocks
+    public static class Curb {
+        public final double s0;
+        public final double s1;
+        public final int side;
+        public final String material;
+        private CurbMesh mesh;
+
+        public Curb(double s0, double s1, int side, String material) {
+            this.s0 = s0;
+            this.s1 = s1;
+            this.side = side;
+            this.material = material;
+        }
+
+        // Teilstück von a bis b
+        public Curb sub(double a, double b) {
+            return new Curb(a, b, side, material);
+        }
+
+        // Die Fläche wird erst beim Zeichnen berechnet und dann gemerkt
+        public CurbMesh mesh(BlockPos node, Road road) {
+            if (mesh == null) {
+                mesh = CurbMesh.build(node, road, this);
+            }
+            return mesh;
+        }
+    }
+
     // Eine Straße, die an diesem Knoten beginnt
     public static class Road {
         public final BlockPos target;
@@ -55,6 +85,7 @@ public class RoadNodeBlockEntity extends BlockEntity {
         public final List<Marking> markings = new ArrayList<>();
         public final List<Line> lines = new ArrayList<>();
         public final List<Area> areas = new ArrayList<>();
+        public final List<Curb> curbs = new ArrayList<>();
         private RoadCurve curve;
 
         public Road(BlockPos target, int width, double sdx, double sdz, double edx, double edz,
@@ -145,6 +176,16 @@ public class RoadNodeBlockEntity extends BlockEntity {
                 areaList.add(at);
             }
             t.put("areas", areaList);
+            ListTag curbList = new ListTag();
+            for (Curb cb : curbs) {
+                CompoundTag ct = new CompoundTag();
+                ct.putDouble("s0", cb.s0);
+                ct.putDouble("s1", cb.s1);
+                ct.putInt("side", cb.side);
+                ct.putString("material", cb.material);
+                curbList.add(ct);
+            }
+            t.put("curbs", curbList);
             return t;
         }
 
@@ -180,6 +221,12 @@ public class RoadNodeBlockEntity extends BlockEntity {
                     road.areas.add(new Area(areaType, at.getDouble("s0"), at.getDouble("s1"),
                             at.getDouble("l0"), at.getDouble("l1")));
                 }
+            }
+                        ListTag curbList = t.getList("curbs", Tag.TAG_COMPOUND);
+            for (int i = 0; i < curbList.size(); i++) {
+                CompoundTag ct = curbList.getCompound(i);
+                road.curbs.add(new Curb(ct.getDouble("s0"), ct.getDouble("s1"),
+                        ct.getInt("side"), ct.getString("material")));
             }
             return road;
         }
