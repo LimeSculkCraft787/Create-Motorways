@@ -151,7 +151,8 @@ public class RoadNodeRenderer implements BlockEntityRenderer<RoadNodeBlockEntity
         // Markierungen (zweiter Durchgang, mit Transparenz)
         boolean anyMarking = false;
         for (RoadNodeBlockEntity.Road road : be.getRoads()) {
-            if (!road.markings.isEmpty() || !road.lines.isEmpty() || !road.areas.isEmpty()) {
+            if (!road.markings.isEmpty() || !road.lines.isEmpty() || !road.areas.isEmpty()
+                    || !road.curbs.isEmpty()) {
                 anyMarking = true;
             }
         }
@@ -176,6 +177,11 @@ public class RoadNodeRenderer implements BlockEntityRenderer<RoadNodeBlockEntity
                     drawBand(mc, pose, light, curve, white, area.s0(), area.s1(),
                             (float) iv[0], (float) iv[1]);
                 }
+            }
+            
+            // Bordsteine
+            for (RoadNodeBlockEntity.Curb curb : road.curbs) {
+                CurbRenderer.draw(mc, pose, light, pos, road, curb);
             }
 
             for (RoadNodeBlockEntity.Line line : road.lines) {
