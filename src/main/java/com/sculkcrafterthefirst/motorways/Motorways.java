@@ -28,6 +28,7 @@ public class Motorways {
             event.accept(ModItems.SINGLE_ROAD);
             event.accept(ModItems.DOUBLE_ROAD);
             event.accept(ModItems.ERASER);
+            event.accept(ModItems.CURB);
             // Markierungen (wie Pfeile)
             for (DeferredItem<Item> item : ModItems.MARKINGS.values()) {
                 event.accept(item);
