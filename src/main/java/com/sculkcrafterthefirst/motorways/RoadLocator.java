@@ -33,7 +33,7 @@ public class RoadLocator {
                     BlockPos np = node.getBlockPos();
                     for (RoadNodeBlockEntity.Road road : node.getRoads()) {
                         RoadCurve curve = road.curve(np);
-                        double half = road.width / 2.0 + 0.25;
+                        double half = road.width / 2.0 + 1.25;
                         int n = curve.count - 1;
                         double step = curve.length / n;
                         for (int i = 0; i < n; i++) {
