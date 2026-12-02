@@ -54,8 +54,47 @@ public class MarkingTools {
         return road;
     }
 
-    // Entfernt die Markierung (Pfeil, Linie oder Fläche) an der getroffenen Stelle
+        // Bordsteine: das Stück der angeklickten Seite
+    private static boolean removeCurbAt(RoadLocator.Hit road) {
+        int side = road.lat() >= 0 ? 1 : -1;
+        List<RoadNodeBlockEntity.Curb> curbs = road.road().curbs;
+        for (int i = 0; i < curbs.size(); i++) {
+            RoadNodeBlockEntity.Curb c = curbs.get(i);
+            if (c.side == side && road.s() >= c.s0 && road.s() <= c.s1) {
+                curbs.remove(i);
+                road.node().markingsChanged();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Fügt einen Bordstein ein und überschreibt dabei überlappende Teile derselben Seite
+    public static void addCurb(List<RoadNodeBlockEntity.Curb> list, RoadNodeBlockEntity.Curb n) {
+        List<RoadNodeBlockEntity.Curb> result = new ArrayList<>();
+        for (RoadNodeBlockEntity.Curb c : list) {
+            if (c.side != n.side || c.s1 <= n.s0 || c.s0 >= n.s1) {
+                result.add(c);
+                continue;
+            }
+            if (c.s0 < n.s0) {
+                result.add(c.sub(c.s0, n.s0));
+            }
+            if (c.s1 > n.s1) {
+                result.add(c.sub(n.s1, c.s1));
+            }
+        }
+        result.add(n);
+        list.clear();
+        list.addAll(result);
+    }
+
+    // Entfernt die Markierung (Pfeil, Linie, Fläche oder Bordstein) an der getroffenen Stelle
     public static boolean removeAt(RoadLocator.Hit road) {
+        // Klicks am Rand oder neben dem Straßenband treffen zuerst den Bordstein
+        if (Math.abs(road.lat()) >= road.road().width / 2.0 - 0.05 && removeCurbAt(road)) {
+            return true;
+        }
         if (removeArrowAt(road)) {
             return true;
         }
