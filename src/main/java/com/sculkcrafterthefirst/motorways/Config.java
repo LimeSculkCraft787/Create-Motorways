@@ -22,6 +22,7 @@ public class Config {
     public static final ModConfigSpec.DoubleValue ZEBRA_BAR;
     public static final ModConfigSpec.DoubleValue ZEBRA_GAP;
     public static final ModConfigSpec.IntValue AREA_SNAP_PIXELS;
+    public static final ModConfigSpec.IntValue CURB_HEIGHT_PIXELS;
 
     static {
         ModConfigSpec.Builder server = new ModConfigSpec.Builder();
@@ -69,6 +70,9 @@ public class Config {
                 .comment("Raster für Haltelinien und Zebrastreifen in Texturpixeln "
                         + "(6 = 1/16 Block bei 96 Pixeln pro Block)")
                 .defineInRange("areaSnapPixels", 6, 1, 96);
+        CURB_HEIGHT_PIXELS = server
+                .comment("Höhe des Bordsteins über der Straßenoberfläche in Minecraft-Pixeln (1/16 Block)")
+                .defineInRange("curbHeightPixels", 2, 0, 8);
         SERVER_SPEC = server.build();
 
         ModConfigSpec.Builder client = new ModConfigSpec.Builder();
