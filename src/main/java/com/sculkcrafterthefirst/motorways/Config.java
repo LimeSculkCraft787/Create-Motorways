@@ -23,6 +23,7 @@ public class Config {
     public static final ModConfigSpec.DoubleValue ZEBRA_GAP;
     public static final ModConfigSpec.IntValue AREA_SNAP_PIXELS;
     public static final ModConfigSpec.IntValue CURB_HEIGHT_PIXELS;
+    public static final ModConfigSpec.IntValue CURB_MAX_WIDTH_PIXELS;
 
     static {
         ModConfigSpec.Builder server = new ModConfigSpec.Builder();
@@ -73,8 +74,11 @@ public class Config {
         CURB_HEIGHT_PIXELS = server
                 .comment("Höhe des Bordsteins über der Straßenoberfläche in Minecraft-Pixeln (1/16 Block)")
                 .defineInRange("curbHeightPixels", 2, 0, 8);
+        CURB_MAX_WIDTH_PIXELS = server
+                .comment("Maximale Breite des Bordsteins vom Straßenrand nach außen in Minecraft-Pixeln "
+                        + "(16 = ein ganzer Block)")
+                .defineInRange("curbMaxWidthPixels", 8, 1, 16);
         SERVER_SPEC = server.build();
-
         ModConfigSpec.Builder client = new ModConfigSpec.Builder();
         ROAD_VIEW_DISTANCE = client
                 .comment("Bis zu dieser Entfernung (in Blöcken) werden Straßen gezeichnet")
