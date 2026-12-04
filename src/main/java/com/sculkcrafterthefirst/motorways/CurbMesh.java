@@ -47,6 +47,7 @@ public class CurbMesh {
         double margin = inv * Math.sqrt(2) / 2;
         Map<Long, Float> inside = new HashMap<>();
         float[] p = new float[5];
+        double maxWidth = Config.CURB_MAX_WIDTH_PIXELS.get() / 16.0;
 
         // 1. Welche Teilpixel gehören zum Bordstein?
         for (BlockPos cell : cells) {
@@ -101,6 +102,10 @@ public class CurbMesh {
                     }
                     // Liegt das Teilpixel komplett unter der Straße, gehört es nicht zum Bordstein
                     if (bestAbs <= half - margin) {
+                        continue;
+                    }
+                    // Nicht weiter als die maximale Breite vom Straßenrand entfernt
+                    if (bestAbs > half + maxWidth) {
                         continue;
                     }
                     curve.at(bestS, p);
