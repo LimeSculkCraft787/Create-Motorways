@@ -42,7 +42,12 @@ public class CurbMesh {
             ez[i] = curve.z[i + 1] - curve.z[i];
             ln[i] = Math.hypot(ex[i], ez[i]);
         }
-        
+
+Set<BlockPos> roadCells = RoadCollision.cells(node, curve, road.width).keySet();
+double maxWidth = Config.CURB_MAX_WIDTH_PIXELS.get() / 16.0;
+int ring = (int) Math.ceil(maxWidth) + 1;
+Set<BlockPos> cells = new HashSet<>();
+
 Set<BlockPos> roadCells = RoadCollision.cells(node, curve, road.width).keySet();
 int ring = (int) Math.ceil(maxWidth) + 1;
 Set<BlockPos> cells = new HashSet<>();
