@@ -43,28 +43,23 @@ public class CurbMesh {
             ln[i] = Math.hypot(ex[i], ez[i]);
         }
 
-Set<BlockPos> roadCells = RoadCollision.cells(node, curve, road.width).keySet();
-double maxWidth = Config.CURB_MAX_WIDTH_PIXELS.get() / 16.0;
-int ring = (int) Math.ceil(maxWidth) + 1;
-Set<BlockPos> cells = new HashSet<>();
+        Set<BlockPos> roadCells = RoadCollision.cells(node, curve, road.width).keySet();
+        double maxWidth = Config.CURB_MAX_WIDTH_PIXELS.get() / 16.0;
+        int ring = (int) Math.ceil(maxWidth) + 1;
+        Set<BlockPos> cells = new HashSet<>();
 
-Set<BlockPos> roadCells = RoadCollision.cells(node, curve, road.width).keySet();
-int ring = (int) Math.ceil(maxWidth) + 1;
-Set<BlockPos> cells = new HashSet<>();
-
-for (BlockPos cell : roadCells) {
-    for (int dx = -ring; dx <= ring; dx++) {
-        for (int dz = -ring; dz <= ring; dz++) {
-            cells.add(new BlockPos(cell.getX() + dx, 0, cell.getZ() + dz));
+        for (BlockPos cell : roadCells) {
+            for (int dx = -ring; dx <= ring; dx++) {
+                for (int dz = -ring; dz <= ring; dz++) {
+                    cells.add(new BlockPos(cell.getX() + dx, 0, cell.getZ() + dz));
+                }
+            }
         }
-    }
-}
-        
+
         double inv = 1.0 / N;
         double margin = inv * Math.sqrt(2) / 2;
         Map<Long, Float> inside = new HashMap<>();
         float[] p = new float[5];
-        double maxWidth = Config.CURB_MAX_WIDTH_PIXELS.get() / 8.0;
 
         // 1. Welche Teilpixel gehören zum Bordstein?
         for (BlockPos cell : cells) {
