@@ -73,11 +73,11 @@ public class Config {
                 .defineInRange("areaSnapPixels", 6, 1, 96);
         CURB_HEIGHT_PIXELS = server
                 .comment("Höhe des Bordsteins über der Straßenoberfläche in Minecraft-Pixeln (1/16 Block)")
-                .defineInRange("curbHeightPixels", 2, 0, 8);
+                .defineInRange("curbHeightPixels", 3, 0, 8);
         CURB_MAX_WIDTH_PIXELS = server
                 .comment("Maximale Breite des Bordsteins vom Straßenrand nach außen in Minecraft-Pixeln "
                         + "(16 = ein ganzer Block)")
-                .defineInRange("curbMaxWidthPixels", 8, 1, 16);
+                .defineInRange("curbMaxWidthPixels", 16, 1, 16);
         SERVER_SPEC = server.build();
         ModConfigSpec.Builder client = new ModConfigSpec.Builder();
         ROAD_VIEW_DISTANCE = client
