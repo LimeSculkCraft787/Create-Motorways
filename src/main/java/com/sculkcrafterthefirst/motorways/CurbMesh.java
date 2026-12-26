@@ -2,6 +2,7 @@ package com.sculkcrafterthefirst.motorways;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -41,8 +42,19 @@ public class CurbMesh {
             ez[i] = curve.z[i + 1] - curve.z[i];
             ln[i] = Math.hypot(ex[i], ez[i]);
         }
+        
+Set<BlockPos> roadCells = RoadCollision.cells(node, curve, road.width).keySet();
+int ring = (int) Math.ceil(maxWidth) + 1;
+Set<BlockPos> cells = new HashSet<>();
 
-        Set<BlockPos> cells = RoadCollision.cells(node, curve, road.width).keySet();
+for (BlockPos cell : roadCells) {
+    for (int dx = -ring; dx <= ring; dx++) {
+        for (int dz = -ring; dz <= ring; dz++) {
+            cells.add(new BlockPos(cell.getX() + dx, 0, cell.getZ() + dz));
+        }
+    }
+}
+        
         double inv = 1.0 / N;
         double margin = inv * Math.sqrt(2) / 2;
         Map<Long, Float> inside = new HashMap<>();
