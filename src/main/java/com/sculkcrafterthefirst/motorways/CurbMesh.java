@@ -91,17 +91,23 @@ public class CurbMesh {
                         if (ln[i] < 1e-9) {
                             continue;
                         }
-                        double f = ((px - ax[i]) * ex[i] + (pz - az[i]) * ez[i]) / (ln[i] * ln[i]);
-                        if (f < 0 || f > 1) {
-                            continue;
-                        }
-                        double lat = ((px - ax[i]) * (-ez[i]) + (pz - az[i]) * ex[i]) / ln[i];
-                        if (Math.abs(lat) < bestAbs) {
-                            bestAbs = Math.abs(lat);
-                            bestLat = lat;
-                            bestS = (i + f) * step;
-                            found = true;
-                        }
+double projected = ((px - ax[i]) * ex[i] + (pz - az[i]) * ez[i]) / (ln[i] * ln[i]);
+double f = Math.max(0.0, Math.min(1.0, projected));
+
+double qx = ax[i] + f * ex[i];
+double qz = az[i] + f * ez[i];
+double dx = px - qx;
+double dz = pz - qz;
+
+double lat = (dx * (-ez[i]) + dz * ex[i]) / ln[i];
+double distance = Math.hypot(dx, dz);
+
+if (distance < bestAbs) {
+    bestAbs = distance;
+    bestLat = lat;
+    bestS = (i + f) * step;
+    found = true;
+}
                     }
                     if (!found) {
                         continue;
