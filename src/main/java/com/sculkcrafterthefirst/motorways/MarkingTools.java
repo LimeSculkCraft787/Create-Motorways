@@ -91,6 +91,10 @@ public class MarkingTools {
 
     // Entfernt die Markierung (Pfeil, Linie, Fläche oder Bordstein) an der getroffenen Stelle
     public static boolean removeAt(RoadLocator.Hit road) {
+        
+        if (removeRoadBumpAt(road)) {
+            return true;
+        }
         // Klicks am Rand oder neben dem Straßenband treffen zuerst den Bordstein
         if (Math.abs(road.lat()) >= road.road().width / 2.0 - 0.05 && removeCurbAt(road)) {
             return true;
@@ -102,6 +106,30 @@ public class MarkingTools {
             return true;
         }
         return removeAreaAt(road);
+    }
+
+    // Speed Bumps
+    private static boolean removeRoadBumpAt(RoadLocator.Hit road) {
+        List<RoadNodeBlockEntity.RoadBump> bumps = road.road().bumps;
+        double halfLength = Config.ROAD_BUMP_LENGTH.get() / 2.0 + 0.2;
+        for (int i = 0; i < bumps.size(); i++) {
+            if (Math.abs(road.s() - bumps.get(i).s()) <= halfLength) {
+                bumps.remove(i);
+                road.node().markingsChanged();
+                return true;
+            }
+        }
+        return false;
+    }
+    public static boolean addRoadBump(List<RoadNodeBlockEntity.RoadBump> bumps, double s) {
+        double halfLength = Config.ROAD_BUMP_LENGTH.get() / 2.0;
+        for (RoadNodeBlockEntity.RoadBump bump : bumps) {
+            if (Math.abs(s - bump.s()) < halfLength) {
+                return false;
+            }
+        }
+        bumps.add(new RoadNodeBlockEntity.RoadBump(s));
+        return true;
     }
 
     // Haltelinien und Zebrastreifen: die Fläche, auf die geklickt wurde
