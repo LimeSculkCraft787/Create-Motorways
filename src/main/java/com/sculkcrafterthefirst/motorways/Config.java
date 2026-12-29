@@ -24,6 +24,8 @@ public class Config {
     public static final ModConfigSpec.IntValue AREA_SNAP_PIXELS;
     public static final ModConfigSpec.IntValue CURB_HEIGHT_PIXELS;
     public static final ModConfigSpec.IntValue CURB_MAX_WIDTH_PIXELS;
+    public static final ModConfigSpec.DoubleValue ROAD_BUMP_LENGTH;
+    public static final ModConfigSpec.IntValue ROAD_BUMP_HEIGHT_PIXELS;
 
     static {
         ModConfigSpec.Builder server = new ModConfigSpec.Builder();
@@ -78,6 +80,12 @@ public class Config {
                 .comment("Maximale Breite des Bordsteins vom Straßenrand nach außen in Minecraft-Pixeln "
                         + "(16 = ein ganzer Block)")
                 .defineInRange("curbMaxWidthPixels", 16, 1, 16);
+        ROAD_BUMP_LENGTH = server
+                .comment("Länge einer Rüttelschwelle entlang der Straße in Blöcken")
+                .defineInRange("roadBumpLength", 1.0, 0.25, 4.0);
+        ROAD_BUMP_HEIGHT_PIXELS = server
+                .comment("Höhe einer Rüttelschwelle über der Straßenoberfläche in Minecraft-Pixeln")
+                .defineInRange("roadBumpHeightPixels", 2, 1, 8);
         SERVER_SPEC = server.build();
         ModConfigSpec.Builder client = new ModConfigSpec.Builder();
         ROAD_VIEW_DISTANCE = client
