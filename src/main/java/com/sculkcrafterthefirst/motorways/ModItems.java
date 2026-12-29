@@ -17,6 +17,8 @@ public class ModItems {
             () -> new EraserItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<Item> CURB = ITEMS.register("curb",
             () -> new CurbItem(new Item.Properties()));
+    public static final DeferredItem<Item> ROAD_BUMP = ITEMS.register("road_bump",
+            () -> new RoadBumpItem(new Item.Properties().stacksTo(1)));
 
     public static final Map<MarkingType, DeferredItem<Item>> MARKINGS = new EnumMap<>(MarkingType.class);
     public static final Map<LineType, DeferredItem<Item>> LINES = new EnumMap<>(LineType.class);
