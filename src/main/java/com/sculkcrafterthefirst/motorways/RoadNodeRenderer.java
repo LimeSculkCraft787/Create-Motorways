@@ -152,7 +152,7 @@ public class RoadNodeRenderer implements BlockEntityRenderer<RoadNodeBlockEntity
         boolean anyMarking = false;
         for (RoadNodeBlockEntity.Road road : be.getRoads()) {
             if (!road.markings.isEmpty() || !road.lines.isEmpty() || !road.areas.isEmpty()
-                    || !road.curbs.isEmpty()) {
+                || !road.curbs.isEmpty() || !road.bumps.isEmpty()) {
                 anyMarking = true;
             }
         }
@@ -182,6 +182,11 @@ public class RoadNodeRenderer implements BlockEntityRenderer<RoadNodeBlockEntity
             // Bordsteine
             for (RoadNodeBlockEntity.Curb curb : road.curbs) {
                 CurbRenderer.draw(mc, pose, light, pos, road, curb);
+            }
+
+            // Speed Bump
+            for (RoadNodeBlockEntity.RoadBump bump : road.bumps) {
+                RoadBumpRenderer.draw(mc, pose, light, curve, road.width, bump);
             }
 
             for (RoadNodeBlockEntity.Line line : road.lines) {
