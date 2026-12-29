@@ -72,6 +72,10 @@ public class RoadNodeBlockEntity extends BlockEntity {
         }
     }
 
+     // Ein über die ganze Straßenbreite laufender Temposchweller, mittig bei s
+    public record RoadBump(double s) {
+    }
+
     // Eine Straße, die an diesem Knoten beginnt
     public static class Road {
         public final BlockPos target;
@@ -86,6 +90,7 @@ public class RoadNodeBlockEntity extends BlockEntity {
         public final List<Line> lines = new ArrayList<>();
         public final List<Area> areas = new ArrayList<>();
         public final List<Curb> curbs = new ArrayList<>();
+        public final List<RoadBump> bumps = new ArrayList<>();
         private RoadCurve curve;
 
         public Road(BlockPos target, int width, double sdx, double sdz, double edx, double edz,
@@ -186,6 +191,13 @@ public class RoadNodeBlockEntity extends BlockEntity {
                 curbList.add(ct);
             }
             t.put("curbs", curbList);
+            ListTag bumpList = new ListTag();
+            for (RoadBump bump : bumps) {
+                CompoundTag bt = new CompoundTag();
+                bt.putDouble("s", bump.s());
+                bumpList.add(bt);
+            }
+            t.put("bumps", bumpList);
             return t;
         }
 
@@ -222,12 +234,19 @@ public class RoadNodeBlockEntity extends BlockEntity {
                             at.getDouble("l0"), at.getDouble("l1")));
                 }
             }
-                        ListTag curbList = t.getList("curbs", Tag.TAG_COMPOUND);
+            
+            ListTag curbList = t.getList("curbs", Tag.TAG_COMPOUND);
             for (int i = 0; i < curbList.size(); i++) {
                 CompoundTag ct = curbList.getCompound(i);
                 road.curbs.add(new Curb(ct.getDouble("s0"), ct.getDouble("s1"),
                         ct.getInt("side"), ct.getString("material")));
             }
+            
+            ListTag bumpList = t.getList("bumps", Tag.TAG_COMPOUND);
+            for (int i = 0; i < bumpList.size(); i++) {
+                road.bumps.add(new RoadBump(bumpList.getCompound(i).getDouble("s")));
+            }
+            
             return road;
         }
     }
